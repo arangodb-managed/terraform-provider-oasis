@@ -23,6 +23,10 @@ package provider
 import (
 	"context"
 	"crypto/tls"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
 
 	"github.com/rs/zerolog"
 	"google.golang.org/grpc"
@@ -31,7 +35,6 @@ import (
 	"github.com/arangodb-managed/apis/common/auth"
 	commonGrpc "github.com/arangodb-managed/apis/common/v1/grpc"
 	iam "github.com/arangodb-managed/apis/iam/v1"
-	lh "github.com/arangodb-managed/log-helper"
 )
 
 // Client is responsible for connecting to the Arango Graph API
@@ -50,7 +53,21 @@ type Client struct {
 // Connect connects to Arango Graph API
 func (c *Client) Connect() error {
 	ctx := context.Background()
-	c.log = lh.MustNew(lh.DefaultConfig())
+	// Same output as the default config of log-helper: logfmt-style lines on stderr
+	c.log = zerolog.New(zerolog.ConsoleWriter{
+		Out:        os.Stderr,
+		NoColor:    true,
+		PartsOrder: []string{zerolog.LevelFieldName, zerolog.CallerFieldName, zerolog.MessageFieldName},
+		FormatLevel: func(i interface{}) string {
+			return fmt.Sprintf("level=%s", i)
+		},
+		FormatMessage: func(i interface{}) string {
+			return "msg=" + strconv.Quote(fmt.Sprintf("%s", i))
+		},
+		FormatFieldName: func(i interface{}) string {
+			return strings.ReplaceAll(fmt.Sprintf("%s", i), "-", "_") + "="
+		},
+	})
 
 	var err error
 	c.conn, err = c.mustDialAPI()

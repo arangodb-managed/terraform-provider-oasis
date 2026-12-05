@@ -6,7 +6,6 @@ toolchain go1.22.8
 
 require (
 	github.com/arangodb-managed/apis v0.89.34
-	github.com/arangodb-managed/log-helper v0.2.5
 	github.com/hashicorp/terraform-plugin-docs v0.8.1
 	github.com/hashicorp/terraform-plugin-sdk/v2 v2.13.0
 	github.com/rs/zerolog v1.26.1
